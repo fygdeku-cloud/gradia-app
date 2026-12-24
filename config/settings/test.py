@@ -44,7 +44,8 @@ TESTING = False
 # ------------------------------------------------------------------------------
 TEMPLATES[0]["OPTIONS"]["debug"] = True  # type: ignore[index]
 
-# MEDIA
+# MEDIA & PROTECTED STORAGE
 # ------------------------------------------------------------------------------
 # https://docs.djangoproject.com/en/dev/ref/settings/#media-url
 MEDIA_URL = "http://media.testserver/"
+USE_S3_STORAGE = False
