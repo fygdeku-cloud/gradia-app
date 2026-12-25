@@ -52,3 +52,30 @@ class TestCreateOrderFromCart:
 
         assert OrderItem.objects.filter(order=order).count() == 1
         assert order.order_number.startswith("ORD-")
+
+    def test_checkout_rejects_a_non_active_cart(self, student, paid_document):
+        from gradia.cart.models import Cart, CartItem
+        from gradia.utils.enums import CartStatus
+
+        cart = Cart.objects.create(student=student, status=CartStatus.CONVERTED)
+        CartItem.objects.create(cart=cart, document=paid_document)
+
+        with pytest.raises(ValidationError):
+            create_order_from_cart(student, cart)
+
+        assert Order.objects.count() == 0
+
+    def test_order_amount_comes_from_saved_server_price(self, student, paid_document):
+        from djmoney.money import Money
+        from gradia.cart.models import Cart, CartItem
+
+        cart = Cart.objects.create(student=student)
+        CartItem.objects.create(
+            cart=cart,
+            document=paid_document,
+            unit_price=Money(4200, "XAF"),
+        )
+
+        order = create_order_from_cart(student, cart)
+
+        assert order.total_amount == Money(4200, "XAF")
