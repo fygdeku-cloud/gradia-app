@@ -1,16 +1,19 @@
+import smtplib
 import uuid
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import transaction
-from django.conf import settings
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import Otp
-from .otp_utils import RESEND_SCOPE, OtpUtils
 from gradia.utils.email import EmailUtil
 from gradia.utils.enums import OtpPurpose
+
+from .models import Otp
+from .otp_utils import RESEND_SCOPE
+from .otp_utils import OtpUtils
 
 
 class OtpVerificationError(ValueError):
@@ -85,7 +88,7 @@ class OtpService:
         """
         if OtpUtils.is_on_cooldown(user.pk, purpose, scope=RESEND_SCOPE):
             raise OtpRateLimitError(
-                _("Veuillez patienter avant de demander un nouveau code.")
+                _("Veuillez patienter avant de demander un nouveau code."),
             )
 
         with transaction.atomic():
@@ -107,15 +110,23 @@ class OtpEmailService:
         if not raw_code:
             raise ValueError("Le code brut de l'OTP est manquant pour l'envoi.")
 
-        sent = EmailUtil.send_email_with_template(
-            template=template,
-            context={"user": user, "code": raw_code},
-            receivers=[user.email],
-            subject=_("Votre code de vérification")
-        )
+        try:
+            sent = EmailUtil.send_email_with_template(
+                template=template,
+                context={"user": user, "code": raw_code},
+                receivers=[user.email],
+                subject=_("Votre code de vérification"),
+            )
+        except (smtplib.SMTPException, OSError, TimeoutError) as error:
+            # SMTP failures must reach the authentication views as one safe,
+            # user-facing error; Django's SMTP backend raises instead of
+            # returning False when Mailpit is unavailable.
+            raise OtpEmailError(
+                _("Le code n'a pas pu être envoyé. Vérifiez la connexion à Mailpit."),
+            ) from error
         if not sent:
             raise OtpEmailError(
-                _("Le code n'a pas pu être envoyé. Vérifiez la connexion à Mailpit.")
+                _("Le code n'a pas pu être envoyé. Vérifiez la connexion à Mailpit."),
             )
         return True
 
@@ -136,7 +147,7 @@ class OtpVerifyService:
 
         try:
             return Otp.objects.select_for_update().select_related("user").get(
-                pk=otp_id, user_id=user_id, purpose=purpose
+                pk=otp_id, user_id=user_id, purpose=purpose,
             )
         except Otp.DoesNotExist as err:
             raise OtpVerificationError(_("Ce code de vérification est introuvable.")) from err
@@ -155,7 +166,7 @@ class OtpVerifyService:
             if not otp.is_valid_code(code):
                 otp.increment_attempts()
                 verification_error = OtpVerificationError(
-                    _("Le code saisi est incorrect.")
+                    _("Le code saisi est incorrect."),
                 )
             else:
                 otp.mark_verified()

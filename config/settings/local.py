@@ -34,14 +34,24 @@ CACHES = {
 
 # EMAIL
 # ------------------------------------------------------------------------------
+# En développement, Mailpit est le backend SMTP réel : aucun repli silencieux
+# vers le backend console afin qu'une indisponibilité soit remontée à l'utilisateur.
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-host
 USE_DOCKER = env.bool("USE_DOCKER", default=False)
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = env(
     "EMAIL_HOST",
     default="mailpit" if USE_DOCKER else "localhost",
 )
 # https://docs.djangoproject.com/en/dev/ref/settings/#email-port
-EMAIL_PORT = 1025
+EMAIL_PORT = env.int("EMAIL_PORT", default=1025)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
+EMAIL_USE_SSL = env.bool("EMAIL_USE_SSL", default=False)
+DEFAULT_FROM_EMAIL = env(
+    "DJANGO_DEFAULT_FROM_EMAIL",
+    default="Gradia <noreply@gradia.local>",
+)
+SERVER_EMAIL = env("DJANGO_SERVER_EMAIL", default=DEFAULT_FROM_EMAIL)
 
 # WhiteNoise
 # ------------------------------------------------------------------------------
@@ -62,7 +72,7 @@ if env.bool("DJANGO_DEBUG_TOOLBAR", default=False):
         "SHOW_TEMPLATE_CONTEXT": True,
     }
     INTERNAL_IPS = ["127.0.0.1", "10.0.2.2"]
-    if env("USE_DOCKER") == "yes":
+    if USE_DOCKER:
         import socket
 
         hostname, _, ips = socket.gethostbyname_ex(socket.gethostname())

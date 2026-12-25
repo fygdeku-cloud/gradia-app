@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 @pytest.fixture(autouse=True)
 def _media_storage(settings, tmpdir) -> None:
     settings.MEDIA_ROOT = tmpdir.strpath
+    settings.PROTECTED_MEDIA_ROOT = tmpdir.mkdir("protected_media").strpath
 
 
 @pytest.fixture

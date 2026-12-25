@@ -48,6 +48,7 @@ jobs:
           mkdir -p .envs/.local
           if [ ! -f .envs/.local/.django ]; then
             cat <<'EOF' > .envs/.local/.django
+          DJANGO_SECRET_KEY=ci-only-secret-key-not-for-deployment
           USE_DOCKER=yes
           IPYTHONDIR=/app/.ipython
           REDIS_URL=redis://redis:6379/0

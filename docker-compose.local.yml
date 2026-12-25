@@ -7,7 +7,7 @@ services:
   django: &django
     build:
       context: .
-      dockerfile: ./compose/local/django/Dockerfile
+      dockerfile: ./config/compose/local/django/Dockerfile
     image: gradia_local_django
     container_name: gradia_local_django
     depends_on:
@@ -29,7 +29,7 @@ services:
   postgres:
     build:
       context: .
-      dockerfile: ./compose/production/postgres/Dockerfile
+      dockerfile: ./config/compose/production/postgres/Dockerfile
     image: gradia_production_postgres
     container_name: gradia_local_postgres
     volumes:

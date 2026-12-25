@@ -21,6 +21,8 @@ class TestCartDetailView:
 
         assert response.status_code == 200
         assert list(response.context["items"]) == []
+        assert b'href="/"' in response.content
+        assert b"Accueil" in response.content
 
     def test_cart_with_items_renders(self, client, student, paid_document):
         add_document_to_cart(student, paid_document.pk)
