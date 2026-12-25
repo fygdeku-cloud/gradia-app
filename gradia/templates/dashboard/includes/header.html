@@ -15,6 +15,11 @@
   </div>
 
   <div class="flex items-center gap-2">
+    <a href="{% url 'home' %}"
+       class="rounded-md border border-night-700 px-3 py-2 text-sm font-semibold text-ink-secondary transition hover:border-brand-400 hover:text-brand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+       aria-label="{% trans 'Retourner à la page d’accueil Gradia' %}">
+      {% trans 'Accueil' %}
+    </a>
     <button id="dashboard-user-menu-button" type="button"
             data-dropdown-toggle="dashboard-user-dropdown" data-dropdown-placement="bottom-end"
             class="flex items-center gap-2 rounded-full p-1 transition hover:bg-night-800"
