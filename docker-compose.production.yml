@@ -12,7 +12,7 @@ services:
   django: &django
     build:
       context: .
-      dockerfile: ./compose/production/django/Dockerfile
+      dockerfile: ./config/compose/production/django/Dockerfile
 
     image: gradia_production_django
     volumes:
@@ -28,7 +28,7 @@ services:
   postgres:
     build:
       context: .
-      dockerfile: ./compose/production/postgres/Dockerfile
+      dockerfile: ./config/compose/production/postgres/Dockerfile
     image: gradia_production_postgres
     volumes:
       - production_postgres_data:/var/lib/postgresql/18/docker
@@ -39,7 +39,7 @@ services:
   traefik:
     build:
       context: .
-      dockerfile: ./compose/production/traefik/Dockerfile
+      dockerfile: ./config/compose/production/traefik/Dockerfile
     image: gradia_production_traefik
     depends_on:
       - django
@@ -75,7 +75,7 @@ services:
   nginx:
     build:
       context: .
-      dockerfile: ./compose/production/nginx/Dockerfile
+      dockerfile: ./config/compose/production/nginx/Dockerfile
     image: gradia_production_nginx
     depends_on:
       - django

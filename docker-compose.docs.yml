@@ -4,7 +4,7 @@ services:
     container_name: gradia_local_docs
     build:
       context: .
-      dockerfile: ./compose/local/docs/Dockerfile
+      dockerfile: ./config/compose/local/docs/Dockerfile
     env_file:
       - path: ./.envs/.local/.django
         required: false
